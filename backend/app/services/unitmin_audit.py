@@ -1,4 +1,4 @@
-"""超时小时当分钟用审计汇总。"""
+"""超时小时单位治理审计汇总。"""
 from __future__ import annotations
 
 from app.services import unitmin as core

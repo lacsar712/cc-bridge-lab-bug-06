@@ -26,8 +26,12 @@ a { color: var(--accent2); text-decoration: none; }
 .dock a.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card.ok { border-color: var(--ok); }
+.card.bad { border-color: var(--bad); }
 .card .k { color: var(--mute); font-size: 12px; }
 .card .v { font-size: 22px; margin-top: 6px; font-weight: 650; }
+.unit { color: var(--mute); font-size: 12px; }
+.sub { color: var(--mute); font-size: 12px; margin: 2px 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
 .panel h2 { margin: 0 0 12px; font-size: 18px; color: var(--accent2); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }

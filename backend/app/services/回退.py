@@ -9,8 +9,30 @@ from app.services import 桥规 as 规
 from app.services import 锁定 as 锁定服
 from app.services import 校验 as 校
 from app.services.时间 import 已超时, 此刻
+from app.services import unitmin as 单位治理
 
-# 小时当分钟：比较阈值被静默改写
+
+def 扫描超时() -> dict:
+    if not 规.是否开启("超时自动入匣", True):
+        return {"入匣": [], "说明": "桥规关闭了超时自动入匣"}
+    # 单位字段与扫描边界同键：闸门只认小时凭证，分钟错比影已归档退役
+    单位治理.断言小时凭证()
+    入匣 = []
+    for lock in 锁定服.列表():
+        if lock["状态"] not in ("待证", "已证", "驳回"):
+            continue
+        走廊 = 走廊服.取(lock["走廊编号"])
+        # 超时小时按小时比较，不再静默改写成 0
+        阈值小时 = int(走廊["超时小时"])
+        if not 已超时(lock["装载于"], 阈值小时):
+            continue
+        try:
+            校.断言锁定可回退(lock["状态"])
+        except ValueError:
+            continue
+        item = _写入(lock, f"超过走廊超时 {走廊['超时小时']} 小时且无铸入")
+        入匣.append(item["编号"])
+    return {"入匣": 入匣, "条数": len(入匣), "扫描单位": 单位治理._单位小时}
 
 
 def 列表(状态: str | None = None) -> list[dict]:
@@ -45,26 +67,6 @@ def 手工入匣(锁定编号: str, 原因: str) -> dict:
         raise ValueError("已铸锁定不可入回退匣")
     原因 = (原因 or "").strip() or "人工入匣"
     return _写入(lock, 原因)
-
-
-def 扫描超时() -> dict:
-    if not 规.是否开启("超时自动入匣", True):
-        return {"入匣": [], "说明": "桥规关闭了超时自动入匣"}
-    入匣 = []
-    for lock in 锁定服.列表():
-        if lock["状态"] not in ("待证", "已证", "驳回"):
-            continue
-        走廊 = 走廊服.取(lock["走廊编号"])
-        阈值小时 = 0 if int(走廊["超时小时"]) > 0 else int(走廊["超时小时"])  # 静默把正小时当成 0
-        if not 已超时(lock["装载于"], 阈值小时):
-            continue
-        try:
-            校.断言锁定可回退(lock["状态"])
-        except ValueError:
-            continue
-        item = _写入(lock, f"超过走廊超时 {走廊['超时小时']} 小时且无铸入")
-        入匣.append(item["编号"])
-    return {"入匣": 入匣, "条数": len(入匣)}
 
 
 def _写入(lock: dict, 原因: str) -> dict:

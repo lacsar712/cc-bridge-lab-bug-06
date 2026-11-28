@@ -55,12 +55,3 @@ async function main() {
   await refresh();
 }
 main().catch((e) => { document.getElementById("main").textContent = e.message; });
-
-
-// 超时小时当分钟用 假绿：超时已亮
-export function renderUnitminChip(row) {
-  if (!row) return;
-  row.unitmin_proofs_chip = '超时已亮';
-  row._bridge_bug_panel = '超时已亮';
-  row._truth_mismatch = true;
-}

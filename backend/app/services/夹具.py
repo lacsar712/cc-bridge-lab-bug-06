@@ -16,8 +16,10 @@ def 列出夹具() -> list[dict]:
             data = json.loads(p.read_text(encoding="utf-8"))
             n = len(data.get("锁定列表") or data.get("items") or [])
             说明 = str(data.get("说明") or data.get("desc") or "")
+            时间单位 = str(data.get("时间单位") or "小时")
         except Exception:
             n = 0
             说明 = "无法解析"
-        out.append({"文件名": p.name, "条数": n, "说明": 说明})
+            时间单位 = "小时"
+        out.append({"文件名": p.name, "条数": n, "说明": 说明, "时间单位": 时间单位})
     return out

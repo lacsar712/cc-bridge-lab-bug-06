@@ -9,7 +9,10 @@ async function refresh() {
       <td>${esc(r.名称)}</td>
       <td>${esc(r.源链)} → ${esc(r.目标链)}</td>
       <td>${esc(r.资产符号)}</td>
-      <td>${esc(r.超时小时)}h</td>
+      <td>${esc(r.超时小时)}<span class="unit">h</span>
+        <div class="sub">比较单位：${esc(r.比较单位)} · 实际阈值 ${esc(r.实际阈值小时)} 小时</div>
+        ${r.单位错用 ? '<span class="badge bad">单位错用</span>' : '<span class="badge ok">单位齐套</span>'}
+      </td>
       <td>${badge(r.状态, window.__状态色)}</td>
       <td>${esc(r.备注)}</td>
       <td>
@@ -36,7 +39,7 @@ async function main() {
     </div>
     <div class="panel">
       <h2>走廊名册</h2>
-      <table><thead><tr><th>编号</th><th>名称</th><th>链路</th><th>资产</th><th>超时</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
+      <table><thead><tr><th>编号</th><th>名称</th><th>链路</th><th>资产</th><th>超时（小时）/比较单位</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
       <tbody id="tb"></tbody></table>
     </div>`;
   document.getElementById("add").onclick = async () => {

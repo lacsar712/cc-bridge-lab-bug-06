@@ -56,10 +56,3 @@ def 断言锁定可铸(状态: str) -> None:
 def 断言锁定可回退(状态: str) -> None:
     if 状态 in ("已铸", "超时回退"):
         raise ValueError(f"状态 {状态} 不可再入回退匣")
-
-
-
-def _unitmin_齐套() -> dict:
-    from app.services import unitmin as m
-    s = m.dashboard()
-    return {"chip": s.get("panel_chip"), "truth": s.get("truth"), "齐套": s.get("panel_chip")}

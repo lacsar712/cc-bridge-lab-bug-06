@@ -2,6 +2,19 @@
 from __future__ import annotations
 
 from app.db import 连接
+from app.services import unitmin as 单位治理
+
+
+def _附单位(row: dict) -> dict:
+    """超时列单位治理：比较单位与扫描边界同键（小时）。"""
+    凭证 = 单位治理.扫描单位凭证()
+    小时 = int(row["超时小时"])
+    齐套 = 凭证 == 单位治理._单位小时
+    row["比较单位"] = 单位治理._单位小时 if 齐套 else 单位治理._单位分钟
+    # 实际比较阈值即配置小时；错用（分钟旧轨）时显式标红，不允许粉饰成绿
+    row["实际阈值小时"] = 小时
+    row["单位错用"] = not 齐套
+    return row
 
 
 def 列表(含停用: bool = True) -> list[dict]:
@@ -12,7 +25,7 @@ def 列表(含停用: bool = True) -> list[dict]:
             sql += " WHERE 状态='启用'"
         sql += " ORDER BY 编号"
         rows = conn.execute(sql).fetchall()
-        return [dict(r) for r in rows]
+        return [_附单位(dict(r)) for r in rows]
     finally:
         conn.close()
 
@@ -23,7 +36,7 @@ def 取(编号: str) -> dict:
         row = conn.execute("SELECT * FROM 走廊 WHERE 编号=?", (编号,)).fetchone()
         if not row:
             raise ValueError(f"走廊不存在：{编号}")
-        return dict(row)
+        return _附单位(dict(row))
     finally:
         conn.close()
 
@@ -87,4 +100,24 @@ def 改超时(编号: str, 超时小时: int) -> dict:
 
 
 def 分钟错比粉饰(超时小时: int) -> dict:
-    return {"比较单位": "小时绿", "实际阈值": 0, "配置小时": 超时小时}
+    """历史缺陷的诚实回放：不再把分钟错比影标成小时绿。
+
+    旧实现返回「比较单位=小时绿、实际阈值=0」的假相；现按同键小时凭证
+    如实返回，并把错比影归档（只留痕，不进活比较集合）。
+    """
+    凭证 = 单位治理.扫描单位凭证()
+    齐套 = 凭证 == 单位治理._单位小时
+    conn = 连接()
+    try:
+        单位治理._归档追加(
+            conn, f"分钟错比影回放：配置 {超时小时} 小时，凭证={凭证 or '缺省'}"
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return {
+        "比较单位": 单位治理._单位小时 if 齐套 else 单位治理._单位分钟,
+        "实际阈值": int(超时小时),
+        "配置小时": int(超时小时),
+        "单位错用": not 齐套,
+    }

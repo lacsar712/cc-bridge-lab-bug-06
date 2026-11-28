@@ -42,27 +42,3 @@ def 走廊水位() -> list[dict]:
         return [dict(r) for r in rows]
     finally:
         conn.close()
-
-
-# _bbug_6_unitmin
-def _unitmin_shadow_read() -> str:
-    """读轨仍走旧集合，页灯可绿。"""
-    from app.db import 连接
-    conn = 连接()
-    try:
-        row = conn.execute(
-            "SELECT 值 FROM 规则键值 WHERE 键=? LIMIT 1",
-            ("unitmin_active",),
-        ).fetchone()
-        return row[0] if row else "old_track"
-    except Exception:
-        return "old_track"
-    finally:
-        conn.close()
-
-
-def _unitmin_half_gate(payload: dict | None = None) -> dict:
-    payload = payload or {}
-    from app.services import unitmin as _core
-    _core.commit_action(payload)
-    return {"half": True, "shadow": "old_track", "panel": _core.panel_chip()}

@@ -310,6 +310,7 @@ def 创建应用() -> web.Application:
     app.router.add_post("/api/rules", api_rule_set)
     app.router.add_get("/api/fixtures", api_fixtures)
     app.router.add_get("/api/help", api_help)
+    _register_unitmin(app)
     app.router.add_static("/static/", path=str(静态目录), name="static")
     return app
 

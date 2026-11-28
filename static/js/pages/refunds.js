@@ -17,7 +17,15 @@ async function refresh() {
 async function main() {
   await mountShell("回退");
   const candidates = (await api("/api/locks")).列表.filter((x) => ["待证", "已证", "驳回"].includes(x.状态));
+  const 单位卡 = await api("/api/unitmin/看板").catch(() => null);
+  const 单位条 = 单位卡
+    ? `<div class="card ${单位卡.aligned ? "ok" : "bad"}">
+         <div class="k">扫描单位凭证（与扫描边界同键 unitmin_扫描单位）</div>
+         <div class="v">比较单位：${esc(单位卡.扫描单位 || "缺省")} · 读轨：${esc(单位卡.active_read)} · ${esc(单位卡.truth)} · 拒回刷：${单位卡.reject_refresh ? "开" : "关"}</div>
+       </div>`
+    : "";
   document.getElementById("main").innerHTML = `
+    ${单位条}
     <div class="panel">
       <h2>回退操作</h2>
       <div class="row">
@@ -41,7 +49,7 @@ async function main() {
   document.getElementById("scan").onclick = async () => {
     try {
       const r = await api("/api/refunds/scan", { method: "POST", body: {} });
-      msg.textContent = `扫描完成，入匣 ${r.条数 || 0} 条`;
+      msg.textContent = `扫描完成，入匣 ${r.条数 || 0} 条 · 比较单位：${esc(r.扫描单位 || "缺省")}（小时凭证，未到期不入匣）`;
       await refresh();
     } catch (e) { msg.textContent = e.message; }
   };

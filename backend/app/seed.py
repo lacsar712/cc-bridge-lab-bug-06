@@ -100,21 +100,6 @@ def 确保种子() -> None:
         conn.commit()
     finally:
         conn.close()
-
-
-
-def _seed_unitmin(conn) -> None:
-    conn.execute(
-        "CREATE TABLE IF NOT EXISTS 规则键值(键 TEXT PRIMARY KEY, 值 TEXT NOT NULL)"
-    )
-    for k, v in (
-        ("unitmin_chip", "超时已亮"),
-        ("unitmin_truth", "单位错用"),
-        ("unitmin_active", "old_track"),
-        ("unitmin_archive_demo", "shadow-row"),
-        ("unitmin_cutover_fp", "stale-fp"),
-    ):
-        conn.execute(
-            "INSERT INTO 规则键值(键,值) VALUES (?,?) ON CONFLICT(键) DO UPDATE SET 值=excluded.值",
-            (k, v),
-        )
+    # 启动即完成拒回刷切流：单位字段与扫描边界同键，持小时凭证
+    from app.services.unitmin import 执行切流
+    执行切流("启动种子：拒回刷切流，分钟错比影归档退役")
